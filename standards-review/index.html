@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review one passage | Standards Refresh</title>
+<!-- SPDX-License-Identifier: MIT. Copyright 2026 George Zelen and contributors. -->
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#182d2e;background:#f8f5ec}*{box-sizing:border-box}body{margin:0}main{max-width:48rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}h1,h2{line-height:1.15}h1{font:600 clamp(2rem,6vw,3.1rem)/1.06 Georgia,serif;margin:.55rem 0 1rem;color:#183e3e}p,li,label,select,input,textarea,button,a,summary{font-size:1rem;line-height:1.55}a{color:#125657;text-underline-offset:.16em}label{display:block;font-weight:650;margin-top:1.05rem}input,textarea,select{display:block;width:100%;margin-top:.22rem;color:#142f2e;background:white;border:1px solid #526c67;border-radius:.35rem;padding:.65rem;font-family:inherit}textarea{min-height:6rem;resize:vertical}button,.download{display:inline-block;border:2px solid #194845;background:#194845;color:white;border-radius:.4rem;padding:.65rem 1rem;cursor:pointer;text-decoration:none;font-weight:650;margin:.6rem .5rem .25rem 0}button.secondary{color:#194845;background:transparent}a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #9b4100;outline-offset:3px}fieldset{padding:0;border:0}legend{font-weight:700;font-size:1.25rem}small{font-size:.92rem}#notice{min-height:1.4rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:white;padding:1rem;border:1px solid #859893;font:inherit}details{margin-top:1rem}li{margin:.45rem 0}.actions{margin-top:1rem}[hidden]{display:none!important}@media print{main{max-width:none;padding:0}#intro,#editor,#notice,.actions,.kit,.after,.print-hide{display:none!important}pre{border:0;padding:0}body{color:black;background:white}}</style></head><body><main>
+<div id="intro"><h1>Review one passage</h1>
+<p>Something hard to understand? A link out of date? Help improve the Cognitive Disability Standards Refresh. Choose one public passage. Tell the editors where you got stuck and what would help.</p>
+<p><a href="https://carecontinuity.micro.blog/white-paper/" target="_blank" rel="noopener noreferrer">Open the reading library in a new tab</a> · <a href="https://zenodo.org/records/23594319" target="_blank" rel="noopener noreferrer">Read the dated source edition</a></p></div>
+<section id="editor" aria-label="Write your review"><fieldset><legend>Write a review</legend>
+<p>You can use plain words. Leave names, case files and private health details out. Your draft stays on this screen until you save it. Closing or refreshing the page clears it.</p>
+<label for="topic">Kind of review</label><select id="topic"><option value="">Choose one</option><option>Hard to understand or use</option><option>Source or date correction</option><option>Practice or policy question</option><option>Something else</option></select>
+<label for="location">Page or heading</label><span id="where">A title, link or printed page number is enough.</span><input id="location" aria-describedby="where">
+<label for="finding">What should change?</label><textarea id="finding"></textarea>
+<label for="suggestion">Suggestion or supporting source (optional)</label><textarea id="suggestion"></textarea>
+<label for="credit">How should the editors credit you?</label><select id="credit"><option>Please ask before naming me</option><option>Please leave me unnamed in the change log</option><option>I would like to discuss a credit</option></select>
+</fieldset><button type="button" id="build">Preview my review</button></section>
+<p id="notice" role="status"></p>
+<section id="result" hidden aria-labelledby="review-heading"><h2 id="review-heading" tabindex="-1">Your review</h2><pre id="preview"></pre>
+<div class="actions"><button id="save" type="button">Save text file</button><button id="print" class="secondary" type="button">Print review</button></div>
+<p class="after">You choose where it goes. Use the project enquiries and corrections contact on the <a href="https://carecontinuity.micro.blog/white-paper/">Care Continuity white-paper page</a>. Tell the editor if they may quote your words or credit you. This tool sends nothing.</p></section>
+<noscript><p>To review without JavaScript, copy the field labels and your answers into a text file or onto paper. The reading library lists the project corrections contact.</p></noscript>
+</main><script id="review-logic">function makeReview(values) {
+  const clean = key => String(values[key] || '').replace(/\r\n?/g, '\n').trim();
+  const required = [['topic', 'Kind of review'], ['location', 'Page or heading'], ['finding', 'What should change?']];
+  for (const [key, label] of required) {
+    if (!clean(key)) return { missing: key, message: 'Please fill in “' + label + '”.' };
+  }
+  const fields = [
+    ['Kind of review', clean('topic')], ['Page or heading', clean('location')],
+    ['What should change?', clean('finding')], ['Suggestion or supporting source', clean('suggestion') || '(left open)'],
+    ['Credit preference', clean('credit') || 'Please ask before naming me']
+  ];
+  return { text: ['Standards Refresh | contributor review', ...fields.map(([label, value]) => label + '\n' + value)].join('\n\n') };
+}</script><script>const get = id => document.getElementById(id);
+const keys = ['topic','location','finding','suggestion','credit'];
+function clearPreview() {
+  get('result').hidden = true;
+  get('preview').textContent = '';
+  get('notice').textContent = '';
+}
+keys.forEach(key => get(key).addEventListener('input', clearPreview));
+get('build').addEventListener('click', () => {
+  const values = Object.fromEntries(keys.map(key => [key, get(key).value]));
+  const review = makeReview(values);
+  if (review.missing) {
+    clearPreview();
+    get('notice').textContent = review.message;
+    get(review.missing).focus();
+    return;
+  }
+  get('preview').textContent = review.text;
+  get('result').hidden = false;
+  get('notice').textContent = 'Your review is ready to read. You choose whether to share it.';
+  get('review-heading').focus();
+});
+get('save').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([get('preview').textContent + '\n'], {type:'text/plain;charset=utf-8'}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'standards-review.txt';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+get('print').addEventListener('click', () => window.print());</script></body></html>
