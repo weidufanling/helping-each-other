@@ -12,6 +12,10 @@ The Community Kit contains eight worksheets with instructions, blanks and a fict
 
 Only the selected public helpers and kit are included. The underlying private source catalogue, original GPT instructions, internal provenance notes and private working records are excluded. Named participants in the worked examples are fictional.
 
+## Review one Standards Refresh passage
+
+[Open the Standards Refresh contributor kit](standards-review/README.md) to try the offline review card, use the printable version or suggest a correction. People who use support, workers, advocates and developers can choose a first task. The new review card and its guides have [their own licences](standards-review/NOTICE.md).
+
 ## Reuse and scope
 
 The existing permission allows editing and copying the blank worksheets for your own group or activity, with attribution retained on copies of the guide and no implied endorsement. This repository preserves that permission; it does not add a blanket software or content licence. See `REUSE.md` and the original `README.txt`.
